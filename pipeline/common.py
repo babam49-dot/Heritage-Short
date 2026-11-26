@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import os
@@ -14,6 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, TypeVar
 
+import requests
 from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -182,11 +184,28 @@ def log_run(
 
 def _is_retryable(exc: Exception) -> bool:
     msg = str(exc).lower()
-    non_retryable = ("api_key", "unauthorized", "invalid argument", "prompt safety", "401", "403")
-    if any(tok in msg for tok in non_retryable):
+    non_retryable = (
+        "api_key",
+        "unauthorized",
+        "invalid argument",
+        "prompt safety",
+        "401",
+        "403",
+        "per day limit exceeded",
+        "requests per day",
+    )
+    if any(tok in msg for tok in non_retryable) or re.search(r"retry in \d+h", msg):
         return False
-    retryable = ("429", "500", "502", "503", "504", "timeout", "timed out", "rate", "resource_exhausted", "connection")
+    retryable = ("429", "500", "502", "503", "504", "timeout", "timed out", "rate", "resource_exhausted", "connection", "no content")
     return any(tok in msg for tok in retryable) or isinstance(exc, (TimeoutError, ConnectionError))
+
+
+def _extract_retry_delay_s(exc: Exception) -> float | None:
+    msg = str(exc)
+    m = re.search(r"retry\s+(?:in|after)\s+([0-9]+(?:\.[0-9]+)?)s", msg, re.IGNORECASE)
+    if m:
+        return float(m.group(1))
+    return None
 
 
 def call_model(
@@ -199,8 +218,8 @@ def call_model(
     seed: int | None,
     est_cost_usd: float,
     fn: Callable[[], T],
-    max_retries: int = 4,
-    base_delay_s: float = 2.0,
+    max_retries: int = 5,
+    base_delay_s: float = 2.5,
 ) -> T:
     """Execute a model API call with exponential backoff retries and runs.jsonl logging."""
     last_exc: Exception | None = None
@@ -239,7 +258,13 @@ def call_model(
             )
             if attempt >= max_retries or not _is_retryable(exc):
                 raise
-            sleep_s = base_delay_s * (2 ** (attempt - 1)) + random.uniform(0.1, 0.8)
+            hinted = _extract_retry_delay_s(exc)
+            if hinted is not None:
+                sleep_s = hinted + 1.0
+            elif "429" in str(exc) or "resource_exhausted" in str(exc).lower():
+                sleep_s = max(15.0 * attempt, base_delay_s * (2 ** (attempt - 1))) + random.uniform(0.5, 1.5)
+            else:
+                sleep_s = base_delay_s * (2 ** (attempt - 1)) + random.uniform(0.1, 0.8)
             print(f"[retry {attempt}/{max_retries}] {stage}/{shot_id}/{lang} failed ({exc}); sleeping {sleep_s:.1f}s")
             time.sleep(sleep_s)
     assert last_exc is not None
@@ -291,3 +316,42 @@ def probe_duration_s(media_path: Path) -> float:
         raise RuntimeError(f"Could not probe duration of {media_path}")
     h, m, s = int(match.group(1)), int(match.group(2)), float(match.group(3))
     return h * 3600 + m * 60 + s
+
+
+def gemini_rest_generate(
+    *,
+    model_id: str,
+    payload: dict[str, Any],
+    timeout_s: int = 45,
+) -> dict[str, Any]:
+    """Call Gemini v1beta generateContent REST API with bounded timeout."""
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError("GEMINI_API_KEY is not set.")
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent"
+    headers = {"x-goog-api-key": api_key, "Content-Type": "application/json"}
+    resp = requests.post(url, headers=headers, json=payload, timeout=timeout_s)
+    if not resp.ok:
+        raise RuntimeError(f"HTTP {resp.status_code} ({model_id}): {resp.text[:900]}")
+    return resp.json()
+
+
+def extract_gemini_text(data: dict[str, Any]) -> str:
+    parts = data["candidates"][0]["content"]["parts"]
+    texts = [p["text"] for p in parts if "text" in p and not p.get("thought")]
+    if not texts:
+        texts = [p["text"] for p in parts if "text" in p]
+    return "\n".join(texts).strip()
+
+
+def extract_gemini_audio(data: dict[str, Any]) -> bytes:
+    cands = data.get("candidates") or []
+    if not cands or "content" not in cands[0]:
+        raise RuntimeError(f"Gemini TTS returned no content: {str(data)[:250]}")
+    parts = cands[0]["content"].get("parts") or []
+    for p in parts:
+        inline = p.get("inlineData") or p.get("inline_data")
+        if inline and inline.get("data"):
+            return base64.b64decode(inline["data"])
+    raise RuntimeError("Gemini TTS response contained no inlineData audio")
+

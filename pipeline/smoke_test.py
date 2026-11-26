@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import os
-import sys
-
 import requests
 
 from pipeline.common import (
     append_failure_note,
     call_model,
+    extract_gemini_audio,
+    extract_gemini_text,
+    gemini_rest_generate,
     get_ffmpeg_exe,
     load_storyboard,
 )
@@ -20,29 +21,44 @@ def check_gemini_text() -> str:
     if not api_key:
         return "SKIP (GEMINI_API_KEY not set)"
 
-    from google import genai
+    preferred = os.getenv("GEMINI_TEXT_MODEL", "gemini-3.8-flash")
+    candidates = [preferred, "gemini-3.5-flash-lite", "gemini-2.5-flash"]
+    seen: list[str] = []
+    last_exc: Exception | None = None
 
-    client = genai.Client(api_key=api_key)
-    model_id = os.getenv("GEMINI_TEXT_MODEL", "gemini-3.8-flash")
+    for model_id in candidates:
+        if model_id in seen:
+            continue
+        seen.append(model_id)
+        try:
+            def _call() -> str:
+                data = gemini_rest_generate(
+                    model_id=model_id,
+                    payload={"contents": [{"parts": [{"text": "Reply with exactly one word: READY"}]}]},
+                    timeout_s=20,
+                )
+                return extract_gemini_text(data)
 
-    def _call() -> str:
-        resp = client.models.generate_content(
-            model=model_id,
-            contents="Reply with exactly one word: READY",
-        )
-        return (resp.text or "").strip()
-
-    out = call_model(
-        stage="smoke_test",
-        shot_id="smoke_text",
-        lang="en",
-        model=model_id,
-        params={"op": "ping"},
-        seed=None,
-        est_cost_usd=0.0,
-        fn=_call,
-    )
-    return f"OK ({model_id}: {out!r})"
+            out = call_model(
+                stage="smoke_test",
+                shot_id="smoke_text",
+                lang="en",
+                model=model_id,
+                params={"op": "ping"},
+                seed=None,
+                est_cost_usd=0.0,
+                fn=_call,
+                max_retries=2,
+            )
+            return f"OK ({model_id}: {out!r})"
+        except Exception as exc:
+            last_exc = exc
+            append_failure_note(
+                f"Gemini text model fallback from {model_id}",
+                f"- **What broke:** `{model_id}` failed or timed out (`{exc}`).\n"
+                "- **Workaround:** Falling back to next free-tier Gemini Flash model.",
+            )
+    raise RuntimeError(f"All Gemini text models failed: {last_exc}")
 
 
 def check_gemini_tts() -> str:
@@ -50,28 +66,24 @@ def check_gemini_tts() -> str:
     if not api_key:
         return "SKIP (GEMINI_API_KEY not set)"
 
-    from google import genai
-    from google.genai import types
-
-    client = genai.Client(api_key=api_key, http_options={"api_version": "v1beta"})
     model_id = os.getenv("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts")
     voice_name = os.getenv("GEMINI_TTS_VOICE", "Veda")
 
     def _call() -> int:
-        resp = client.models.generate_content(
-            model=model_id,
-            contents="Read calmly in Amharic: ሰላም።",
-            config=types.GenerateContentConfig(
-                response_modalities=["AUDIO"],
-                speech_config=types.SpeechConfig(
-                    voice_config=types.VoiceConfig(
-                        prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=voice_name)
-                    )
-                ),
-            ),
+        data = gemini_rest_generate(
+            model_id=model_id,
+            payload={
+                "contents": [{"parts": [{"text": "Read calmly in Amharic: ሰላም።"}]}],
+                "generationConfig": {
+                    "responseModalities": ["AUDIO"],
+                    "speechConfig": {
+                        "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice_name}}
+                    },
+                },
+            },
+            timeout_s=35,
         )
-        data = resp.candidates[0].content.parts[0].inline_data.data
-        return len(data)
+        return len(extract_gemini_audio(data))
 
     nbytes = call_model(
         stage="smoke_test",
@@ -82,6 +94,7 @@ def check_gemini_tts() -> str:
         seed=None,
         est_cost_usd=0.0,
         fn=_call,
+        max_retries=2,
     )
     return f"OK ({model_id}, {nbytes} bytes)"
 
@@ -89,7 +102,7 @@ def check_gemini_tts() -> str:
 def check_cloudflare_flux() -> str:
     account_id = os.getenv("CLOUDFLARE_ACCOUNT_ID", "").strip()
     token = os.getenv("CLOUDFLARE_API_TOKEN", "").strip()
-    if not account_id or not token:
+    if not account_id or not token or "your_" in token:
         return "SKIP (CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN not set)"
 
     model_id = os.getenv("CLOUDFLARE_FLUX_MODEL", "@cf/black-forest-labs/flux-2-klein-4b")
@@ -111,7 +124,8 @@ def check_cloudflare_flux() -> str:
                 json={"prompt": "Warm sunlit wooden classroom desk, soft morning light", "num_steps": 4},
                 timeout=60,
             )
-        resp.raise_for_status()
+        if not resp.ok:
+            raise RuntimeError(f"HTTP {resp.status_code}: {resp.text[:300]}")
         return len(resp.content)
 
     nbytes = call_model(

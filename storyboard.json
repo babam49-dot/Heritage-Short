@@ -35,9 +35,15 @@
         "prompt": "Mood reference scene of an ordinary wooden classroom desk by a tall window at morning, soft golden dust motes in muted warm light, warm terracotta and desaturated slate tones, centered composition"
       }
     ],
-    "approved_reference_ids": ["ref_protagonist_front"]
+    "approved_reference_ids": [
+      "ref_protagonist_front"
+    ]
   },
-  "languages": ["am", "ti", "om"],
+  "languages": [
+    "am",
+    "ti",
+    "om"
+  ],
   "translation_status": {
     "en": "source_draft",
     "am": "needs native review",
@@ -91,11 +97,16 @@
       "ken_burns_direction": "zoom_in",
       "seed": 5001,
       "narration": {
-        "en": "It was an ordinary morning. I sat in class, writing notes, thinking of nothing."
+        "en": "It was an ordinary morning. I sat in class, writing notes, thinking of nothing.",
+        "am": "የተለመደ ጥዋት ነበር። ክፍል ውስጥ ተቀምጬ ማስታወሻ እጽፍ ነበር፤ ምንም ሳላስብ።",
+        "ti": "Ga'i ናይ ወትሮ ንጋሃ ነይሩ። ኣብ ክፍሊ ተቐሚጠ መዘክሪ ጽሒፈ ነይረ፣ ብዘይ ዋላ ሓንቲ ሕልና።",
+        "om": "Ganamaan guyyaa baramaa ture. Daree keessa taa'ee barumsa barachaa, waan tokkollee hin yaadu ture."
       },
       "tts_style": "calm, warm, unhurried, reflective",
       "music_cue": "Soft felt piano enters quietly with warm room tone",
-      "reference_ids": ["ref_protagonist_front"]
+      "reference_ids": [
+        "ref_protagonist_front"
+      ]
     },
     {
       "id": "shot_02",
@@ -108,11 +119,16 @@
       "ken_burns_direction": "zoom_in",
       "seed": 5002,
       "narration": {
-        "en": "My phone lit up. It was Mom. She never calls during class."
+        "en": "My phone lit up. It was Mom. She never calls during class.",
+        "am": "ስልኬ በራ። እማዬ ነች። በክፍል ሰዓት ፈጽሞ አትደውልም።",
+        "ti": "ቴሌፎነ ንጸረተ። ኣደ እያ ነይራ። ኣብ ግዜ ትምህርቲ ከቶ ኣይተደውልን እያ።",
+        "om": "Bilbilli koo ibsate. Harmee turte. Isheen yoomiyyuu yeroo daree keessa jiru na hin bilbiltu."
       },
       "tts_style": "quiet, slightly surprised, intimate",
       "music_cue": "Single low piano note lingers, subtle tension",
-      "reference_ids": ["ref_environment_palette"]
+      "reference_ids": [
+        "ref_environment_palette"
+      ]
     },
     {
       "id": "shot_03",
@@ -125,11 +141,16 @@
       "ken_burns_direction": "tilt_up",
       "seed": 5003,
       "narration": {
-        "en": "I answered. My hands were not steady."
+        "en": "I answered. My hands were not steady.",
+        "am": "አነሳሁት። እጆቼ አልተረጋጉም ነበር።",
+        "ti": "መሊሰ። ኣእጋረይ ግን ድኑጽ ነይሩ።",
+        "om": "Bilbicha fuudhe. Harki koo tasgabaa'ee hin turre."
       },
       "tts_style": "hushed, hesitant, slightly trembling",
       "music_cue": "Music drops back to bare sustained tone",
-      "reference_ids": ["ref_protagonist_front"]
+      "reference_ids": [
+        "ref_protagonist_front"
+      ]
     },
     {
       "id": "shot_04",
@@ -142,7 +163,10 @@
       "ken_burns_direction": "static",
       "seed": 5004,
       "narration": {
-        "en": "Her voice was shaking. Her breathing was broken. She said: your father is in danger."
+        "en": "Her voice was shaking. Her breathing was broken. She said: your father is in danger.",
+        "am": "ድምጿ ይንቀጠቀጥ ነበር። ትንፋሽዋ ቋርጦ ነበር። አባትህ አደጋ ላይ ነው አለችኝ።",
+        "ti": "ድምፃ ይንቀጥቀጥ ነይሩ። ትንፋሳ ተቋሪጹ ነይሩ። ኣቦኻ ኣብ ሓደጋ ኣሎ በለትኒ።",
+        "om": "Sagaleen ishee raafamaa ture. Hafuurri ishee ciccitee ture. Isheenis: abbaan kee balaa keessa jira jette."
       },
       "tts_style": "fragile, hushed, slightly trembling, urgent yet quiet",
       "music_cue": "Score pauses under phone-call breathing motif and voice",
@@ -159,11 +183,16 @@
       "ken_burns_direction": "zoom_in",
       "seed": 5005,
       "narration": {
-        "en": "I don't remember standing up. I don't remember leaving the room."
+        "en": "I don't remember standing up. I don't remember leaving the room.",
+        "am": "እንደተነሣሁ አላስታውስም። ክፍሉን ጥሎ እንደወጣሁ አላስታውስም።",
+        "ti": "ክትንስእ ኣይዝክርን እየ። ካብቲ ክፍሊ ክወጽእ ኣይዝክርን እየ።",
+        "om": "Ka'uu koo hin yaadadhu. Daree keessaa ba'uu koo hin yaadadhu."
       },
       "tts_style": "numb, quiet, unhurried, slightly trembling",
       "music_cue": "Low soft cello swell enters gently",
-      "reference_ids": ["ref_protagonist_front"]
+      "reference_ids": [
+        "ref_protagonist_front"
+      ]
     },
     {
       "id": "shot_06",
@@ -176,11 +205,16 @@
       "ken_burns_direction": "pan_right",
       "seed": 5006,
       "narration": {
-        "en": "I ran. The hallway, the stairs, the gate. Nothing was fast enough."
+        "en": "I ran. The hallway, the stairs, the gate. Nothing was fast enough.",
+        "am": "ሮጥኩ። ኮሪደሩ፣ ደረጃዎቹ፣ በረንዳው። ምንም ነገር ፈጣን አልነበረም።",
+        "ti": "ተጓይየ። መረገጺ፣ መ صለሊ፣ ደገ። ዋላ ሓንቲ ብእኹል ፍጥነት ኣይነበረን።",
+        "om": "Fiige. Dhalqaansa, fuulaasota, karra sana. Tokkollee saffisa gahaa hin qabu ture."
       },
       "tts_style": "breathless but controlled, urgent, intimate",
       "music_cue": "Soft pulsing piano pattern underpins movement",
-      "reference_ids": ["ref_protagonist_front"]
+      "reference_ids": [
+        "ref_protagonist_front"
+      ]
     },
     {
       "id": "shot_07",
@@ -193,11 +227,16 @@
       "ken_burns_direction": "zoom_in",
       "seed": 5007,
       "narration": {
-        "en": "On the road, time stretched. I understood how short everything is."
+        "en": "On the road, time stretched. I understood how short everything is.",
+        "am": "መንገድ ላይ፣ ሰዓት ተለጠጠ። ነገሮች ሁሉ ምን ያህል አጭር እንደሆኑ ተረዳሁ።",
+        "ti": "ኣብ መንገዲ፣ ግዜ ተወዲዱ። ኩሉ ነገር ክንደይ ሓጺር ምዃኑ ተረዲኤ።",
+        "om": "Daandii irra, yeroon dheerate. Wantni hundi hammam akka gabaabaa ta'e hubadhe."
       },
       "tts_style": "calm, reflective, weighed with quiet realization",
       "music_cue": "Strings soften into wide suspended chord",
-      "reference_ids": ["ref_environment_palette"]
+      "reference_ids": [
+        "ref_environment_palette"
+      ]
     },
     {
       "id": "shot_08",
@@ -210,11 +249,16 @@
       "ken_burns_direction": "zoom_in",
       "seed": 5008,
       "narration": {
-        "en": "When I reached the hospital, he was unconscious. The doctors did so much for him. But he did not wake."
+        "en": "When I reached the hospital, he was unconscious. The doctors did so much for him. But he did not wake.",
+        "am": "ሆስፒታል ስደርስ፣ ንቃቱ የለውም ነበር። ሐኪሞቹ ብዙ አድርገውለታል። ግን አልተነሣም።",
+        "ti": "ናብ ሆስፒታል ምስ በጻሕኩ፣ ስሒቱ ነይሩ። ስፔሻሊስቲ ብዙሕ ጸሚዶምሉ ነይሮም። ግን ኣይተንስአን።",
+        "om": "Yommuun hospitaala ga'u, inni of hin beeku ture. Ogeeyyiin fayyaa hamma danda'an godhaniif. Garuu inni hin dammaqne."
       },
       "tts_style": "calm, warm, tender, slightly trembling",
       "music_cue": "Soft minor chord holds steadily, breathing stillness",
-      "reference_ids": ["ref_environment_palette"]
+      "reference_ids": [
+        "ref_environment_palette"
+      ]
     },
     {
       "id": "shot_09",
@@ -227,11 +271,16 @@
       "ken_burns_direction": "pan_left",
       "seed": 5009,
       "narration": {
-        "en": "Almost three years have passed. He is still asleep. I sit beside him and listen to his breathing."
+        "en": "Almost three years have passed. He is still asleep. I sit beside him and listen to his breathing.",
+        "am": "ሦስት ዓመት ሊሞላው ነው። አሁንም ተኝቷል። አጠገቡ ተቀምጬ የትንፋሹን ድምፅ አዳምጣለሁ።",
+        "ti": "ኣስታት ሰለስተ ዓመት ሓሊፉ። ሕጂ እውን ድቃስ ይድቅስ ኣሎ። ጥቓኡ ተቐሚጠ ትንፋሱ እሰምዕ።",
+        "om": "Waggoota sadii ta'uuf deema. Inni ammayyuu rafaa jira. Bira taa'ee hafuura baafannaa isaa dhaggeeffadha."
       },
       "tts_style": "calm, warm, unhurried, tender hope",
       "music_cue": "Warm felt piano motif returns gently, softer and unhurried",
-      "reference_ids": ["ref_environment_palette"]
+      "reference_ids": [
+        "ref_environment_palette"
+      ]
     },
     {
       "id": "shot_10",
@@ -244,11 +293,16 @@
       "ken_burns_direction": "zoom_out",
       "seed": 5010,
       "narration": {
-        "en": "Now I listen differently. A breath is not small. It is everything. If you can, call someone you love today."
+        "en": "Now I listen differently. A breath is not small. It is everything. If you can, call someone you love today.",
+        "am": "አሁን አዳመጤ ለየት ይላል። ትንፋሽ ትንሽ ነገር አይደለም። ሁሉም ነገር ነው። ካቻላችሁ፣ ዛሬ የምትወዱትን ሰው ደውሉ።",
+        "ti": "ሕጂ ብኻልእ መገዲ እሰምዕ። ትንፋስ ንኡስ ኣይኮነን። ኩሉ ነገር እዩ። እንተ ተኻኢሉካ፣ ሎሚ ዝፈትዎ ሰብ ደውል።",
+        "om": "Amma karaa biraatiin dhaggeeffadha. Hafuurri tokko xinnoo miti. Hundumaadha. Yoo dandeessan, har'uma nama jaallattan bilbilaa."
       },
       "tts_style": "calm, warm, unhurried, quiet hope",
       "music_cue": "Piano and strings resolve gently on a warm open fifth and fade",
-      "reference_ids": ["ref_protagonist_front"]
+      "reference_ids": [
+        "ref_protagonist_front"
+      ]
     },
     {
       "id": "shot_11",
@@ -267,5 +321,74 @@
       "music_cue": "Final gentle piano decay fades to silence",
       "reference_ids": []
     }
-  ]
+  ],
+  "translation_hashes": {
+    "am": "986501fa5d2613a3",
+    "ti": "e9a78c24c1fc6ef4",
+    "om": "b46de07cec42f779"
+  },
+  "timings": {
+    "am": {
+      "total_s": 71.84,
+      "within_budget": true,
+      "tts_language_used": "am",
+      "shots": {
+        "shot_01": {
+          "narration_s": 6.27,
+          "shot_duration_s": 6.97,
+          "audio_path": "outputs/narration/shot_01_am_338fa022d150dbba.wav"
+        },
+        "shot_02": {
+          "narration_s": 5.1,
+          "shot_duration_s": 5.8,
+          "audio_path": "outputs/narration/shot_02_am_9cbfb4c632f41193.wav"
+        },
+        "shot_03": {
+          "narration_s": 3.08,
+          "shot_duration_s": 4.5,
+          "audio_path": "outputs/narration/shot_03_am_994b0522ab5910e1.wav"
+        },
+        "shot_04": {
+          "narration_s": 5.9,
+          "shot_duration_s": 6.6,
+          "audio_path": "outputs/narration/shot_04_am_1a0d98e91119c2ca.wav"
+        },
+        "shot_05": {
+          "narration_s": 4.35,
+          "shot_duration_s": 5.05,
+          "audio_path": "outputs/narration/shot_05_am_0b149f81be2bac4b.wav"
+        },
+        "shot_06": {
+          "narration_s": 6.51,
+          "shot_duration_s": 7.21,
+          "audio_path": "outputs/narration/shot_06_am_599f6ef09227465c.wav"
+        },
+        "shot_07": {
+          "narration_s": 6.21,
+          "shot_duration_s": 6.91,
+          "audio_path": "outputs/narration/shot_07_am_f66f4b28c9a46da0.wav"
+        },
+        "shot_08": {
+          "narration_s": 7.02,
+          "shot_duration_s": 7.72,
+          "audio_path": "outputs/narration/shot_08_am_f9f8d364504f6b2e.wav"
+        },
+        "shot_09": {
+          "narration_s": 7.28,
+          "shot_duration_s": 7.98,
+          "audio_path": "outputs/narration/shot_09_am_b665e9cda5bae016.wav"
+        },
+        "shot_10": {
+          "narration_s": 9.4,
+          "shot_duration_s": 10.1,
+          "audio_path": "outputs/narration/shot_10_am_32428ed77cd81452.wav"
+        },
+        "shot_11": {
+          "narration_s": 0.0,
+          "shot_duration_s": 3.0,
+          "audio_path": ""
+        }
+      }
+    }
+  }
 }

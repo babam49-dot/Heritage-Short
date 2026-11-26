@@ -5,12 +5,13 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import sys
-from typing import Any
 
 from pipeline.common import (
+    append_failure_note,
     call_model,
     compute_input_hash,
+    extract_gemini_text,
+    gemini_rest_generate,
     get_language_meta,
     load_languages,
     save_storyboard,
@@ -25,15 +26,11 @@ def translate_lines(
     lang_name: str,
     script_name: str,
     model_id: str,
-) -> dict[str, str]:
+) -> tuple[dict[str, str], str]:
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY is required to translate storyboard lines.")
 
-    from google import genai
-    from google.genai import types
-
-    client = genai.Client(api_key=api_key)
     prompt = (
         f"Translate the following first-person short-film narration lines from English into "
         f"{lang_name} ({target_lang}, written in {script_name} script).\n"
@@ -44,30 +41,53 @@ def translate_lines(
         f"Input JSON:\n{json.dumps(lines, ensure_ascii=False, indent=2)}"
     )
 
-    def _call() -> dict[str, str]:
-        resp = client.models.generate_content(
-            model=model_id,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                temperature=0.2,
-            ),
-        )
-        parsed = json.loads(resp.text)
-        if not isinstance(parsed, dict):
-            raise ValueError("Translation response was not a JSON object")
-        return {str(k): str(v).strip() for k, v in parsed.items()}
+    candidates = [model_id, "gemini-3.5-flash-lite", "gemini-2.5-flash"]
+    seen: list[str] = []
+    last_exc: Exception | None = None
 
-    return call_model(
-        stage="script",
-        shot_id="translate_all",
-        lang=target_lang,
-        model=model_id,
-        params={"line_count": len(lines), "script": script_name},
-        seed=None,
-        est_cost_usd=0.0,
-        fn=_call,
-    )
+    for mid in candidates:
+        if mid in seen:
+            continue
+        seen.append(mid)
+        try:
+            def _call() -> dict[str, str]:
+                data = gemini_rest_generate(
+                    model_id=mid,
+                    payload={
+                        "contents": [{"parts": [{"text": prompt}]}],
+                        "generationConfig": {
+                            "responseMimeType": "application/json",
+                            "temperature": 0.2,
+                        },
+                    },
+                    timeout_s=35,
+                )
+                txt = extract_gemini_text(data)
+                parsed = json.loads(txt)
+                if not isinstance(parsed, dict):
+                    raise ValueError("Translation response was not a JSON object")
+                return {str(k): str(v).strip() for k, v in parsed.items()}
+
+            res = call_model(
+                stage="script",
+                shot_id="translate_all",
+                lang=target_lang,
+                model=mid,
+                params={"line_count": len(lines), "script": script_name},
+                seed=None,
+                est_cost_usd=0.0,
+                fn=_call,
+                max_retries=2,
+            )
+            return res, mid
+        except Exception as exc:
+            last_exc = exc
+            append_failure_note(
+                f"Translation fallback from {mid} ({target_lang})",
+                f"- **What broke:** `{mid}` failed during translation (`{exc}`).\n"
+                "- **Workaround:** Switched to next Gemini Flash model in fallback list.",
+            )
+    raise RuntimeError(f"All translation models failed: {last_exc}")
 
 
 def main() -> int:
@@ -100,7 +120,7 @@ def main() -> int:
         if lang == "en":
             continue
         meta = get_language_meta(lang)
-        payload_hash = compute_input_hash({"lang": lang, "model": model_id, "en_lines": en_lines})
+        payload_hash = compute_input_hash({"lang": lang, "en_lines": en_lines})
         already_has_all = all(shot["narration"].get(lang, "").strip() for shot in sb["shots"] if shot["id"] in en_lines)
 
         if not args.force and already_has_all and sb["translation_hashes"].get(lang) == payload_hash:
@@ -108,13 +128,14 @@ def main() -> int:
             continue
 
         print(f"[script] Translating {len(en_lines)} lines into {meta['name']} ({lang}, {meta['script']})...")
-        translated = translate_lines(
+        translated, used_model = translate_lines(
             lines=en_lines,
             target_lang=lang,
             lang_name=meta["name"],
             script_name=meta["script"],
             model_id=model_id,
         )
+        print(f"[script] {lang} translated with {used_model}.")
         for shot in sb["shots"]:
             sid = shot["id"]
             if sid in en_lines and sid in translated:

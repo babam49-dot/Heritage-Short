@@ -19,15 +19,15 @@ Format: **Hypothesis -> Change -> Result** (keep seed fixed when comparing promp
    - *Change:* Prompt uses abstract glowing call light + no readable text; meaning carried by narration & subtitles.
    - *Result:* _Pending run._
 
-4. **EXP-04 (TTS Style Instruction on Emotional Tone):**
-   - *Hypothesis:* Adding `"calm, warm, unhurried, slightly trembling"` improves emotional pacing on Amharic TTS compared to neutral default.
-   - *Change:* Test Shot 4 with neutral vs trembling style prompt.
-   - *Result:* _Pending run._
+4. **EXP-04 (TTS Prompt Wrapper Leak vs Bare Transcript):**
+   - *Hypothesis:* Sending a natural-language style instruction inside `contents` causes Gemini TTS to read English instructions aloud and distort shot duration, whereas bare target-language text reads cleanly.
+   - *Change:* Compared verbose English instruction wrapper vs `"Say warmly and calmly: ..."` vs bare Amharic transcript on `shot_07` (`10` Amharic words).
+   - *Result:* Verbose wrapper = `22.98s` (total film `105.14s`, exceeded budget); short director cue = `9.31s`; bare transcript = `5.67s` (`gemini-3.8-flash-lite-tts`) / `6.21s` (`gemini-3.8-flash-tts`), bringing total Amharic film to `71.84s` (within `60–90s`). Kept bare transcript in `pipeline/narration.py`.
 
-5. **EXP-05 (Amharic vs Tigrinya vs Afaan Oromo TTS Support):**
-   - *Hypothesis:* Gemini 3.8 Flash TTS handles Amharic (`am`) reliably, while Tigrinya (`ti`) and Afaan Oromo (`om`) may show accent drift or require fallback.
-   - *Change:* Run `python -m pipeline.narration --all` and compare durations/naturalness.
-   - *Result:* _Pending run._
+5. **EXP-05 (Amharic, Tigrinya, Afaan Oromo Translation + Amharic TTS Support):**
+   - *Hypothesis:* `gemini-3.5-flash-lite` reliably translates into `am`, `ti`, and `om` when `gemini-3.8-flash` returns 503, and Gemini TTS supports Amharic (`am`) with `10 RPD` cap on `3.8` models requiring `2.5` fallback.
+   - *Change:* Ran `python -m pipeline.script --langs am ti om` and `python -m pipeline.narration --lang am`.
+   - *Result:* All 3 translations succeeded (`needs native review`). Amharic TTS probe succeeded (`6.80s`); shots 1–8 completed on `3.8` models and shots 9–10 automatically fell back to `gemini-2.5-flash-preview-tts` (`charon`) after hitting the `10 RPD` cap on `3.8`. Total timeline = `71.84s`.
 
 6. **EXP-06 (Optional Ethiopian Languages Probe):**
    - *Hypothesis:* Somali (`so`), Afar (`aa`), Sidaamu Afoo (`sid`), and Wolaytta (`wal`) will test the boundary of Gemini 3.8 Flash TTS coverage.

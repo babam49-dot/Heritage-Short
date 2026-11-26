@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -14,7 +15,9 @@ from pipeline.common import (
     cache_output_path,
     call_model,
     compute_input_hash,
+    extract_gemini_audio,
     find_cached_output,
+    gemini_rest_generate,
     get_language_meta,
     load_languages,
     probe_duration_s,
@@ -50,46 +53,74 @@ def synthesize_tts(
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY is required for Gemini TTS.")
 
-    from google import genai
-    from google.genai import types
-
-    client = genai.Client(api_key=api_key, http_options={"api_version": "v1beta"})
     meta = get_language_meta(lang)
-    prompt = (
-        f"Speak the following {meta['name']} ({lang}) narration line in a {style} tone. "
-        "Do not add extra words or explanations. Output only the spoken line:\n\n"
-        f"{text}"
-    )
+    # Pass the target-language transcript directly: Gemini TTS reads wrapper instructions aloud
+    # and rejects systemInstruction (HTTP 400).
+    prompt = text
+    _ = meta
 
-    def _call() -> bytes:
-        resp = client.models.generate_content(
-            model=model_id,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                response_modalities=["AUDIO"],
-                speech_config=types.SpeechConfig(
-                    voice_config=types.VoiceConfig(
-                        prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=voice_name)
-                    )
-                ),
-            ),
-        )
-        parts = resp.candidates[0].content.parts
-        for part in parts:
-            if getattr(part, "inline_data", None) and part.inline_data.data:
-                return part.inline_data.data
-        raise RuntimeError("Gemini TTS returned no audio inline_data")
+    candidates = [
+        model_id,
+        "gemini-3.8-flash-lite-tts",
+        "gemini-3.1-flash-tts-preview",
+        "gemini-2.5-flash-preview-tts",
+    ]
+    seen: list[str] = []
+    audio_bytes: bytes | None = None
+    used_model = model_id
+    last_exc: Exception | None = None
 
-    audio_bytes = call_model(
-        stage="narration",
-        shot_id=shot_id,
-        lang=lang,
-        model=model_id,
-        params={"voice": voice_name, "style": style, "chars": len(text)},
-        seed=None,
-        est_cost_usd=0.0,
-        fn=_call,
-    )
+    for mid in candidates:
+        if mid in seen:
+            continue
+        seen.append(mid)
+        effective_voice = voice_name if mid.startswith("gemini-3.8-") else "charon"
+        try:
+            def _call() -> bytes:
+                data = gemini_rest_generate(
+                    model_id=mid,
+                    payload={
+                        "contents": [{"parts": [{"text": prompt}]}],
+                        "generationConfig": {
+                            "responseModalities": ["AUDIO"],
+                            "speechConfig": {
+                                "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": effective_voice}}
+                            },
+                        },
+                    },
+                    timeout_s=60,
+                )
+                return extract_gemini_audio(data)
+
+            audio_bytes = call_model(
+                stage="narration",
+                shot_id=shot_id,
+                lang=lang,
+                model=mid,
+                params={"voice": effective_voice, "style": style, "chars": len(text)},
+                seed=None,
+                est_cost_usd=0.0,
+                fn=_call,
+                max_retries=3,
+                base_delay_s=31.0,
+            )
+            used_model = mid
+            break
+        except Exception as exc:
+            last_exc = exc
+            append_failure_note(
+                f"TTS fallback from {mid} ({shot_id}/{lang})",
+                f"- **What broke:** `{mid}` hit error (`{exc}`).\n"
+                "- **Workaround:** Switched to next available Gemini TTS model.",
+            )
+
+    if audio_bytes is None:
+        assert last_exc is not None
+        raise last_exc
+
+    # Pace uncached TTS calls to stay under free-tier RPM limits
+    time.sleep(5.0)
+    _ = used_model
 
     raw_path = cache_output_path("narration", shot_id, lang, h, ".raw")
     wav_path = cache_output_path("narration", shot_id, lang, h, ".wav")
