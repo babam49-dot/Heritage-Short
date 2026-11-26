@@ -66,37 +66,54 @@ def check_gemini_tts() -> str:
     if not api_key:
         return "SKIP (GEMINI_API_KEY not set)"
 
-    model_id = os.getenv("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts")
+    preferred = os.getenv("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts")
     voice_name = os.getenv("GEMINI_TTS_VOICE", "Veda")
+    candidates = [preferred, "gemini-3.8-flash-lite-tts", "gemini-2.5-flash-preview-tts"]
+    seen: list[str] = []
+    last_exc: Exception | None = None
 
-    def _call() -> int:
-        data = gemini_rest_generate(
-            model_id=model_id,
-            payload={
-                "contents": [{"parts": [{"text": "Read calmly in Amharic: ሰላም።"}]}],
-                "generationConfig": {
-                    "responseModalities": ["AUDIO"],
-                    "speechConfig": {
-                        "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice_name}}
+    for model_id in candidates:
+        if model_id in seen:
+            continue
+        seen.append(model_id)
+        effective_voice = voice_name if model_id.startswith("gemini-3.8-") else "charon"
+        try:
+            def _call() -> int:
+                data = gemini_rest_generate(
+                    model_id=model_id,
+                    payload={
+                        "contents": [{"parts": [{"text": "Read calmly in Amharic: ሰላም።"}]}],
+                        "generationConfig": {
+                            "responseModalities": ["AUDIO"],
+                            "speechConfig": {
+                                "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": effective_voice}}
+                            },
+                        },
                     },
-                },
-            },
-            timeout_s=35,
-        )
-        return len(extract_gemini_audio(data))
+                    timeout_s=35,
+                )
+                return len(extract_gemini_audio(data))
 
-    nbytes = call_model(
-        stage="smoke_test",
-        shot_id="smoke_tts",
-        lang="am",
-        model=model_id,
-        params={"voice": voice_name},
-        seed=None,
-        est_cost_usd=0.0,
-        fn=_call,
-        max_retries=2,
-    )
-    return f"OK ({model_id}, {nbytes} bytes)"
+            nbytes = call_model(
+                stage="smoke_test",
+                shot_id="smoke_tts",
+                lang="am",
+                model=model_id,
+                params={"voice": effective_voice},
+                seed=None,
+                est_cost_usd=0.0,
+                fn=_call,
+                max_retries=2,
+            )
+            return f"OK ({model_id}, {nbytes} bytes)"
+        except Exception as exc:
+            last_exc = exc
+            append_failure_note(
+                f"Smoke test TTS fallback from {model_id}",
+                f"- **What broke:** `{model_id}` failed (`{exc}`).\n"
+                "- **Workaround:** Falling back to next free-tier Gemini TTS model.",
+            )
+    raise RuntimeError(f"All Gemini TTS models failed: {last_exc}")
 
 
 def check_cloudflare_flux() -> str:
@@ -114,7 +131,11 @@ def check_cloudflare_flux() -> str:
             resp = requests.post(
                 url,
                 headers=headers,
-                data={"prompt": "Warm sunlit wooden classroom desk, soft morning light", "width": "512", "height": "512"},
+                files={
+                    "prompt": (None, "Warm sunlit wooden classroom desk, soft morning light"),
+                    "width": (None, "512"),
+                    "height": (None, "512"),
+                },
                 timeout=60,
             )
         else:

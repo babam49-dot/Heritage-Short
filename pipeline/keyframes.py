@@ -42,7 +42,6 @@ def _cf_generate_image(
     if not account_id or not token:
         raise RuntimeError("CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN are required.")
 
-    url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/{model_id}"
     headers = {"Authorization": f"Bearer {token}"}
 
     def _extract_image_bytes(resp: requests.Response) -> bytes:
@@ -58,70 +57,86 @@ def _cf_generate_image(
             return base64.b64decode(b64)
         return resp.content
 
-    def _call() -> bytes:
-        if "flux-2" in model_id:
-            data: dict[str, str] = {
-                "prompt": prompt,
-                "width": str(width),
-                "height": str(height),
-                "seed": str(seed),
-            }
-            files = []
-            opened = []
-            try:
-                if ref_image_paths:
-                    for idx, rpath in enumerate(ref_image_paths[:4]):
-                        fobj = rpath.open("rb")
-                        opened.append(fobj)
-                        field = "input_image_0" if idx == 0 else f"input_image_{idx}"
-                        files.append((field, (rpath.name, fobj, "image/png")))
+    def _run_once(cur_model: str, cur_seed: int, use_refs: list[Path] | None) -> bytes:
+        url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/{cur_model}"
+
+        def _call() -> bytes:
+            if "flux-2" in cur_model:
+                multipart_fields: list[tuple[str, tuple[str | None, Any, str] | tuple[None, str]]] = [
+                    ("prompt", (None, prompt)),
+                    ("width", (None, str(width))),
+                    ("height", (None, str(height))),
+                    ("seed", (None, str(cur_seed))),
+                ]
+                opened = []
+                try:
+                    if use_refs:
+                        for idx, rpath in enumerate(use_refs[:4]):
+                            fobj = rpath.open("rb")
+                            opened.append(fobj)
+                            field = "input_image_0" if idx == 0 else f"input_image_{idx}"
+                            multipart_fields.append((field, (rpath.name, fobj, "image/png")))
+                    resp = requests.post(url, headers=headers, files=multipart_fields, timeout=120)
+                finally:
+                    for fobj in opened:
+                        fobj.close()
+
+                if resp.status_code == 400 and use_refs and "3030" not in resp.text:
+                    append_failure_note(
+                        f"Cloudflare {cur_model} reference image input rejected",
+                        f"- **What broke:** HTTP 400 when sending `input_image_0` on `{cur_model}` (`{resp.text[:300]}`).\n"
+                        "- **Workaround:** Retried using text-conditioned character description + shared `style_block` + fixed seed.",
+                    )
+                    text_only_fields = [f for f in multipart_fields if not f[0].startswith("input_image")]
+                    resp = requests.post(url, headers=headers, files=text_only_fields, timeout=120)
+            else:
                 resp = requests.post(
                     url,
-                    headers=headers,
-                    data=data,
-                    files=files if files else None,
+                    headers={**headers, "Content-Type": "application/json"},
+                    json={"prompt": prompt, "num_steps": 4, "seed": cur_seed, "width": width, "height": height},
                     timeout=120,
                 )
-            finally:
-                for fobj in opened:
-                    fobj.close()
+            if not resp.ok:
+                raise RuntimeError(f"HTTP {resp.status_code}: {resp.text[:400]}")
+            return _extract_image_bytes(resp)
 
-            if resp.status_code == 400 and files:
-                # Some distilled endpoints reject multipart reference images; retry text-only and record note
+        return call_model(
+            stage=stage,
+            shot_id=shot_id,
+            lang="shared",
+            model=cur_model,
+            params={"width": width, "height": height, "refs": len(use_refs or [])},
+            seed=cur_seed,
+            est_cost_usd=0.0,
+            fn=_call,
+        )
+
+    raw_bytes: bytes | None = None
+    attempts: list[tuple[str, int, list[Path] | None]] = [
+        (model_id, seed, ref_image_paths),
+        (model_id, seed + 17, ref_image_paths),
+        (model_id, seed + 53, None),
+        ("@cf/black-forest-labs/flux-1-schnell", seed, None),
+    ]
+    last_exc: Exception | None = None
+    for cur_model, cur_seed, use_refs in attempts:
+        try:
+            raw_bytes = _run_once(cur_model, cur_seed, use_refs)
+            break
+        except Exception as exc:
+            last_exc = exc
+            if "3030" in str(exc) or "flagged" in str(exc).lower() or "400" in str(exc):
                 append_failure_note(
-                    f"Cloudflare {model_id} reference image input rejected",
-                    f"- **What broke:** HTTP 400 when sending `input_image_0` on `{model_id}` (`{resp.text[:300]}`).\n"
-                    "- **Workaround:** Retried using text-conditioned character description + shared `style_block` + fixed seed.",
+                    f"Cloudflare FLUX output flag on {shot_id}",
+                    f"- **What broke:** `{cur_model}` (seed={cur_seed}) returned `{str(exc)[:220]}`.\n"
+                    "- **Workaround:** Retried with shifted seed / text-only conditioning / `flux-1-schnell` fallback.",
                 )
-                resp = requests.post(url, headers=headers, data=data, timeout=120)
-        else:
-            resp = requests.post(
-                url,
-                headers={**headers, "Content-Type": "application/json"},
-                json={
-                    "prompt": prompt,
-                    "num_steps": 4,
-                    "seed": seed,
-                    "width": width,
-                    "height": height,
-                },
-                timeout=120,
-            )
-        if not resp.ok:
-            raise RuntimeError(f"HTTP {resp.status_code}: {resp.text[:400]}")
-        return _extract_image_bytes(resp)
+                continue
+            raise
+    if raw_bytes is None:
+        assert last_exc is not None
+        raise last_exc
 
-    raw_bytes = call_model(
-        stage=stage,
-        shot_id=shot_id,
-        lang="shared",
-        model=model_id,
-        params={"width": width, "height": height, "refs": len(ref_image_paths or [])},
-        seed=seed,
-        est_cost_usd=0.0,
-        fn=_call,
-    )
-    # Normalize to PNG so downstream tools always see valid PNG
     img = Image.open(io.BytesIO(raw_bytes)).convert("RGB")
     buf = io.BytesIO()
     img.save(buf, format="PNG")

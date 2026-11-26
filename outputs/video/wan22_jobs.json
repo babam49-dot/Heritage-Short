@@ -1,0 +1,86 @@
+{
+  "model": "Wan-AI/Wan2.2-TI2V-5B",
+  "jobs": [
+    {
+      "shot_id": "shot_01",
+      "keyframe": "outputs/keyframes/shot_01.png",
+      "motion_prompt": "Gentle slow push-in toward the student at his desk, dust motes drifting softly in warm morning window light, subtle breathing movement",
+      "seed": 5001,
+      "size": "832*480",
+      "target_duration_s": 7.47,
+      "output_clip": "outputs/video/shot_01.mp4"
+    },
+    {
+      "shot_id": "shot_02",
+      "keyframe": "outputs/keyframes/shot_02.png",
+      "motion_prompt": "Static locked-off camera, the phone screen pulses gently with soft glowing incoming call light on the wooden desk",
+      "seed": 5002,
+      "size": "832*480",
+      "target_duration_s": 6.3,
+      "output_clip": "outputs/video/shot_02.mp4"
+    },
+    {
+      "shot_id": "shot_03",
+      "keyframe": "outputs/keyframes/shot_03.png",
+      "motion_prompt": "Hand slowly lifts the glowing phone upward with a very slight natural tremor, soft shallow focus shift",
+      "seed": 5003,
+      "size": "832*480",
+      "target_duration_s": 5.0,
+      "output_clip": "outputs/video/shot_03.mp4"
+    },
+    {
+      "shot_id": "shot_05",
+      "keyframe": "outputs/keyframes/shot_05.png",
+      "motion_prompt": "Very slow gentle push-in on the young man's still face, soft light subtly flickering on his cheek, shallow breathing",
+      "seed": 5005,
+      "size": "832*480",
+      "target_duration_s": 5.55,
+      "output_clip": "outputs/video/shot_05.mp4"
+    },
+    {
+      "shot_id": "shot_06",
+      "keyframe": "outputs/keyframes/shot_06.png",
+      "motion_prompt": "Gentle handheld following motion down the corridor toward the bright doorway and stairs, warm light streaming ahead",
+      "seed": 5006,
+      "size": "832*480",
+      "target_duration_s": 7.71,
+      "output_clip": "outputs/video/shot_06.mp4"
+    },
+    {
+      "shot_id": "shot_07",
+      "keyframe": "outputs/keyframes/shot_07.png",
+      "motion_prompt": "Slow steady forward push-in along the dusk road, soft twilight clouds drifting slowly across the horizon",
+      "seed": 5007,
+      "size": "832*480",
+      "target_duration_s": 7.41,
+      "output_clip": "outputs/video/shot_07.mp4"
+    },
+    {
+      "shot_id": "shot_08",
+      "keyframe": "outputs/keyframes/shot_08.png",
+      "motion_prompt": "Slow gentle dolly forward through the quiet hospital corridor toward the doorway of warm light, the silhouette stays still",
+      "seed": 5008,
+      "size": "832*480",
+      "target_duration_s": 8.22,
+      "output_clip": "outputs/video/shot_08.mp4"
+    },
+    {
+      "shot_id": "shot_09",
+      "keyframe": "outputs/keyframes/shot_09.png",
+      "motion_prompt": "Locked-off camera on the resting hands on the blanket while warm window light slowly shifts from morning gold to soft afternoon amber",
+      "seed": 5009,
+      "size": "832*480",
+      "target_duration_s": 8.48,
+      "output_clip": "outputs/video/shot_09.mp4"
+    },
+    {
+      "shot_id": "shot_10",
+      "keyframe": "outputs/keyframes/shot_10.png",
+      "motion_prompt": "Soft sheer curtain sways slowly like a calm steady breath in warm morning window light, gentle slow pull-back",
+      "seed": 5010,
+      "size": "832*480",
+      "target_duration_s": 10.6,
+      "output_clip": "outputs/video/shot_10.mp4"
+    }
+  ]
+}

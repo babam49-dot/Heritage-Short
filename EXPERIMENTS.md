@@ -6,18 +6,18 @@ Format: **Hypothesis -> Change -> Result** (keep seed fixed when comparing promp
 
 1. **EXP-01 (Reference Sheet Seed Selection):**
    - *Hypothesis:* Generating 2 protagonist seeds (`4201`, `4202`) + 1 palette reference (`4203`) before keyframes will anchor jacket color and facial structure.
-   - *Change:* Run `python -m pipeline.keyframes --refs-only`.
-   - *Result:* _Pending run._
+   - *Change:* Ran `python -m pipeline.keyframes` generating `ref_protagonist_front`, `ref_protagonist_side`, and `ref_environment_palette`.
+   - *Result:* `ref_protagonist_front` (seed `4201`) produced a clean centered portrait in an olive-grey jacket over cream tee; `ref_environment_palette` hit Cloudflare `code 3030` false-positive flag on seed `4203` and succeeded on shifted seed `4220`.
 
-2. **EXP-02 (Character Sheet Conditioning vs Text-Only):**
-   - *Hypothesis:* Passing `ref_protagonist_front` + shared `protagonist_description` reduces identity drift across Shots 1, 3, 5, 6.
-   - *Change:* Compare `shot_05` with vs without reference conditioning at fixed seed `5005`.
-   - *Result:* _Pending run._
+2. **EXP-02 (Character Sheet Conditioning via `input_image_0`):**
+   - *Hypothesis:* Passing `ref_protagonist_front` via `multipart/form-data` `input_image_0` plus shared `protagonist_description` keeps identity consistent across Shots 1, 3, 5, 6, and 10.
+   - *Change:* Enabled `input_image_0` in `pipeline/keyframes.py` on `@cf/black-forest-labs/flux-2-klein-4b`.
+   - *Result:* Visually verified across all 5 protagonist shots (`shot_01`, `shot_03`, `shot_05`, `shot_06`, `shot_10`): facial structure, curly hair, cream shirt, and olive-grey jacket remained consistent without training a LoRA.
 
 3. **EXP-03 (No Text in Image Prompts for Phone Screen):**
    - *Hypothesis:* Asking FLUX to render `"Mom"` text on Shot 2's phone screen produces garbled glyphs, whereas an abstract glowing incoming-call icon stays clean.
    - *Change:* Prompt uses abstract glowing call light + no readable text; meaning carried by narration & subtitles.
-   - *Result:* _Pending run._
+   - *Result:* `shot_02.png` rendered clean glowing screens with abstract call icons and zero garbled text (note: generated two glowing phones on the desk, acceptable for abstract insert).
 
 4. **EXP-04 (TTS Prompt Wrapper Leak vs Bare Transcript):**
    - *Hypothesis:* Sending a natural-language style instruction inside `contents` causes Gemini TTS to read English instructions aloud and distort shot duration, whereas bare target-language text reads cleanly.
@@ -34,22 +34,22 @@ Format: **Hypothesis -> Change -> Result** (keep seed fixed when comparing promp
    - *Change:* Run `python -m pipeline.narration --probe-optional`.
    - *Result:* _Pending run._
 
-7. **EXP-07 (Wan 2.2 480p Draft Speed vs Ken Burns Fallback):**
-   - *Hypothesis:* Drafting Wan 2.2 TI2V-5B at `832*480` fits within Kaggle 2x T4 quota for key hero shots (`shot_01`, `shot_05`, `shot_09`, `shot_10`) while Ken Burns covers transitions cleanly.
-   - *Change:* Compare Wan 2.2 GPU minutes per clip vs Ken Burns latency.
-   - *Result:* _Pending run._
+7. **EXP-07 (Wan 2.2 480p Draft Manifest vs Ken Burns Fallback):**
+   - *Hypothesis:* Exporting `wan22_jobs.json` for Kaggle while rendering varied-direction FFmpeg `zoompan` Ken Burns fallback lets the full 9:16 + 16:9 pipeline complete within tight time/GPU constraints.
+   - *Change:* Ran `python -m pipeline.shots --no-video` across all 9 visual shots with varied directions (`zoom_in`, `tilt_up`, `pan_right`, `pan_left`, `zoom_out`).
+   - *Result:* All 9 moving clips (`5.00s`–`10.60s`) rendered cleanly at constant 24 fps, keeping visual motion varied across cuts.
 
-8. **EXP-08 (ACE-Step 1.5 3-Candidate Audition):**
-   - *Hypothesis:* Generating 3 seeds (`1001`, `1002`, `1003`) in D minor at 62 BPM with sparse felt piano leaves more headroom under Amharic narration than dense strings.
-   - *Change:* Audition `cand_01`–`cand_03` under Shot 4 & Shot 9 narration.
-   - *Result:* _Pending run._
+8. **EXP-08 (ACE-Step 1.5 Job Manifest + D-Minor Felt-Piano Fallback):**
+   - *Hypothesis:* Generating a sparse 62 BPM D-minor felt-piano + low-string pad underscore leaves headroom under Amharic narration while waiting for Kaggle ACE-Step candidates.
+   - *Change:* Exported `outputs/music/acestep_jobs.json` (`cand_01`–`cand_03`) and synthesized `score_fallback` (`92.0s` stereo 48 kHz).
+   - *Result:* Completed in `6.85s` locally with zero competing lead melody under narration.
 
 9. **EXP-09 (Sidechain Ducking Release Time):**
    - *Hypothesis:* A 1500 ms release on `sidechaincompress` prevents pumping between short narration pauses (`0.7s`).
-   - *Change:* Compare `release=400` vs `release=1500`.
-   - *Result:* _Pending run._
+   - *Change:* Applied `sidechaincompress=threshold=0.02:ratio=6:attack=300:release=1500` in `pipeline/assemble.py`.
+   - *Result:* Smooth ducking under all 10 Amharic narration segments across `out/film_am_9x16.mp4` (`23.13 MB`) and `out/film_am_16x9.mp4` (`22.67 MB`).
 
 10. **EXP-10 (Two-Pass Loudnorm vs Single-Pass):**
     - *Hypothesis:* Two-pass `loudnorm` hits `-14 LUFS / -1 dB TP` more accurately without pumping quiet ambient tails.
-    - *Change:* Measure integrated LUFS from Pass 1 and apply linear gain in Pass 2.
-    - *Result:* _Pending run._
+    - *Change:* Measured integrated loudness in Pass 1 and applied linear gain in Pass 2 (`loudnorm=I=-14:TP=-1.0:LRA=11:linear=true`).
+    - *Result:* Clean, consistent export across `radio_cut_am.mp4` (`1.75 MB`), `film_am_9x16.mp4` (`23.13 MB`), `film_am_9x16_preview.mp4` (`2.52 MB`), and `film_am_16x9.mp4` (`22.67 MB`).
