@@ -27,6 +27,9 @@ from pipeline.common import (
 from pipeline.validate import validate_storyboard
 
 
+_DAILY_EXHAUSTED_MODELS: set[str] = set()
+
+
 def synthesize_tts(
     *,
     text: str,
@@ -71,7 +74,7 @@ def synthesize_tts(
     last_exc: Exception | None = None
 
     for mid in candidates:
-        if mid in seen:
+        if mid in seen or mid in _DAILY_EXHAUSTED_MODELS:
             continue
         seen.append(mid)
         effective_voice = voice_name if mid.startswith("gemini-3.8-") else "charon"
@@ -101,13 +104,16 @@ def synthesize_tts(
                 seed=None,
                 est_cost_usd=0.0,
                 fn=_call,
-                max_retries=3,
-                base_delay_s=31.0,
+                max_retries=2,
+                base_delay_s=2.5,
             )
             used_model = mid
             break
         except Exception as exc:
             last_exc = exc
+            low = str(exc).lower()
+            if "per day limit" in low or "requests per day" in low:
+                _DAILY_EXHAUSTED_MODELS.add(mid)
             append_failure_note(
                 f"TTS fallback from {mid} ({shot_id}/{lang})",
                 f"- **What broke:** `{mid}` hit error (`{exc}`).\n"
@@ -119,7 +125,7 @@ def synthesize_tts(
         raise last_exc
 
     # Pace uncached TTS calls to stay under free-tier RPM limits
-    time.sleep(5.0)
+    time.sleep(6.5)
     _ = used_model
 
     raw_path = cache_output_path("narration", shot_id, lang, h, ".raw")

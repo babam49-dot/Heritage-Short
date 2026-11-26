@@ -24,15 +24,15 @@ Format: **Hypothesis -> Change -> Result** (keep seed fixed when comparing promp
    - *Change:* Compared verbose English instruction wrapper vs `"Say warmly and calmly: ..."` vs bare Amharic transcript on `shot_07` (`10` Amharic words).
    - *Result:* Verbose wrapper = `22.98s` (total film `105.14s`, exceeded budget); short director cue = `9.31s`; bare transcript = `5.67s` (`gemini-3.8-flash-lite-tts`) / `6.21s` (`gemini-3.8-flash-tts`), bringing total Amharic film to `71.84s` (within `60–90s`). Kept bare transcript in `pipeline/narration.py`.
 
-5. **EXP-05 (Amharic, Tigrinya, Afaan Oromo Translation + Amharic TTS Support):**
-   - *Hypothesis:* `gemini-3.5-flash-lite` reliably translates into `am`, `ti`, and `om` when `gemini-3.8-flash` returns 503, and Gemini TTS supports Amharic (`am`) with `10 RPD` cap on `3.8` models requiring `2.5` fallback.
-   - *Change:* Ran `python -m pipeline.script --langs am ti om` and `python -m pipeline.narration --lang am`.
-   - *Result:* All 3 translations succeeded (`needs native review`). Amharic TTS probe succeeded (`6.80s`); shots 1–8 completed on `3.8` models and shots 9–10 automatically fell back to `gemini-2.5-flash-preview-tts` (`charon`) after hitting the `10 RPD` cap on `3.8`. Total timeline = `71.84s`.
+5. **EXP-05 (Amharic, Tigrinya, Afaan Oromo Translation + TTS Quota & Failure Check):**
+   - *Hypothesis:* `gemini-3.5-flash-lite` translates into `am`, `ti`, and `om` when `gemini-3.8-flash` returns 503, and Gemini TTS reveals language-specific and quota boundaries across `ti` and `om`.
+   - *Change:* Ran `python -m pipeline.script --langs am ti om` and `python -m pipeline.narration` for `am`, `ti`, and `om`.
+   - *Result:* All 3 translations succeeded (`needs native review`), though manual inspection caught a mixed-script Arabic character (`መ صለሊ`) in `shot_06.narration.ti`, corrected to Ge'ez (`መደያይቦ`). Amharic completed end-to-end (`71.84s` total). Tigrinya probe passed (`6.88s`) and `shot_01–04` succeeded, but `shot_05/ti` returned `finishReason: OTHER` on `gemini-2.5-flash-preview-tts`. Afaan Oromo probe passed (`5.73s`), after which `gemini-2.5-flash-preview-tts` hit its daily free-tier cap (`gemini-2.5-pro-preview-tts` has `limit: 0` on Free Tier).
 
 6. **EXP-06 (Optional Ethiopian Languages Probe):**
-   - *Hypothesis:* Somali (`so`), Afar (`aa`), Sidaamu Afoo (`sid`), and Wolaytta (`wal`) will test the boundary of Gemini 3.8 Flash TTS coverage.
-   - *Change:* Run `python -m pipeline.narration --probe-optional`.
-   - *Result:* _Pending run._
+   - *Hypothesis:* Somali (`so`), Afar (`aa`), Sidaamu Afoo (`sid`), and Wolaytta (`wal`) will test the boundary of Gemini TTS coverage.
+   - *Change:* Ran `python -m pipeline.narration --probe-optional` (via `gemini-2.5-flash-preview-tts` fallback).
+   - *Result:* All 4 optional probes returned valid RIFF/WAV speech: `so` (`7.92s`), `aa` (`6.88s`), `sid` (`5.68s`), `wal` (`7.12s`), all logged to `FAILURES.md` as `needs native-speaker pronunciation review`.
 
 7. **EXP-07 (Wan 2.2 480p Draft Manifest vs Ken Burns Fallback):**
    - *Hypothesis:* Exporting `wan22_jobs.json` for Kaggle while rendering varied-direction FFmpeg `zoompan` Ken Burns fallback lets the full 9:16 + 16:9 pipeline complete within tight time/GPU constraints.
