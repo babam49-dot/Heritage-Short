@@ -1,0 +1,1 @@
+{"timestamp": "2026-11-26T20:23:05+00:00", "stage": "music", "shot_id": "score_fallback", "lang": "shared", "model": "local-ambient-dminor", "params": {"mode": "ambient_fallback", "bpm": 62, "key": "D minor", "dur": 92.0}, "seed": 1001, "latency_s": 6.849, "est_cost_usd": 0.0, "status": "ok", "error": null}

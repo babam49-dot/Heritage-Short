@@ -1,0 +1,78 @@
+{
+  "primary": [
+    {
+      "code": "am",
+      "name": "Amharic",
+      "native_name": "አማርኛ",
+      "script": "Ethiopic",
+      "font": "Noto Sans Ethiopic",
+      "tts_test_line": "ይህ የአጭር ፊልም የድምፅ ሙከራ ነው። አንድ ትንፋሽ ብቻ ሁሉንም ነገር ሊለውጥ ይችላል።",
+      "fallback_chain": ["am", "en"]
+    },
+    {
+      "code": "ti",
+      "name": "Tigrinya",
+      "native_name": "ትግርኛ",
+      "script": "Ethiopic",
+      "font": "Noto Sans Ethiopic",
+      "tts_test_line": "እዚ ናይ ሓጺር ፊልም ናይ ድምጺ ፈተነ እዩ። ሓንቲ እስትንፋስ ጥራይ ኩሉ ክትቅይር ትኽእል እያ።",
+      "fallback_chain": ["ti", "am", "en"]
+    },
+    {
+      "code": "om",
+      "name": "Afaan Oromo",
+      "native_name": "Afaan Oromoo",
+      "script": "Latin",
+      "font": "Noto Sans",
+      "tts_test_line": "Kun qorannoo sagalee fiilmii gabaabaa ti. Hafuurri tokko qofti waan hundumaa jijjiiruu danda'a.",
+      "fallback_chain": ["om", "am", "en"]
+    }
+  ],
+  "optional_tests": [
+    {
+      "code": "so",
+      "name": "Somali",
+      "native_name": "Af-Soomaali",
+      "script": "Latin",
+      "font": "Noto Sans",
+      "tts_test_line": "Tani waa tijaabada codka ee filimka gaaban. Hal neef oo keliya ayaa wax walba beddeli karta.",
+      "fallback_chain": ["so", "am", "en"]
+    },
+    {
+      "code": "aa",
+      "name": "Afar",
+      "native_name": "Qafar af",
+      "script": "Latin",
+      "font": "Noto Sans",
+      "tts_test_line": "Ahu rabti sitta akah gexaamah tanim tiya. Inki nafas kulliimim milaagimta.",
+      "fallback_chain": ["aa", "am", "en"]
+    },
+    {
+      "code": "sid",
+      "name": "Sidaamu Afoo",
+      "native_name": "Sidaamu Afoo",
+      "script": "Latin",
+      "font": "Noto Sans",
+      "tts_test_line": "Kuni harancho filmi huuroote. Mittu fooli baalanka soorri dandaanno.",
+      "fallback_chain": ["sid", "am", "en"]
+    },
+    {
+      "code": "wal",
+      "name": "Wolaytta",
+      "native_name": "Wolayttatto",
+      "script": "Latin",
+      "font": "Noto Sans",
+      "tts_test_line": "Hagee qantta pilimiyaa cenggurssaa paacaa. Issi shemppoy ubbabaa laammana danddayees.",
+      "fallback_chain": ["wal", "am", "en"]
+    }
+  ],
+  "reference": {
+    "code": "en",
+    "name": "English",
+    "native_name": "English",
+    "script": "Latin",
+    "font": "Noto Sans",
+    "tts_test_line": "This is a voice test for the short film. A single breath can change everything.",
+    "fallback_chain": ["en"]
+  }
+}

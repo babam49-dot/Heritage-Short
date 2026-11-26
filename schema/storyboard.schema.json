@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://heritage-short.local/schema/storyboard.schema.json",
+  "title": "Heritage Short Storyboard",
+  "description": "Contract between all pipeline stages for The Heritage Short.",
+  "type": "object",
+  "required": [
+    "title",
+    "logline",
+    "audience",
+    "intent",
+    "length_budget",
+    "style_block",
+    "character_sheet",
+    "languages",
+    "end_card",
+    "shots"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "title": { "type": "string", "minLength": 1 },
+    "logline": { "type": "string", "minLength": 1 },
+    "audience": { "type": "string", "minLength": 1 },
+    "intent": { "type": "string", "minLength": 1 },
+    "motif": { "type": "string" },
+    "length_budget": {
+      "type": "object",
+      "required": ["min_total_s", "max_total_s", "target_total_s", "padding_after_narration_s"],
+      "properties": {
+        "min_total_s": { "type": "number", "minimum": 30 },
+        "max_total_s": { "type": "number", "maximum": 120 },
+        "target_total_s": { "type": "number" },
+        "padding_after_narration_s": { "type": "number", "minimum": 0 }
+      }
+    },
+    "style_block": {
+      "type": "string",
+      "minLength": 10,
+      "description": "Shared visual look block attached to every image prompt. Must not name living artists."
+    },
+    "character_sheet": {
+      "type": "object",
+      "required": ["protagonist_description", "father_visual_rule", "mother_rule", "reference_prompts", "approved_reference_ids"],
+      "properties": {
+        "protagonist_description": { "type": "string", "minLength": 5 },
+        "father_visual_rule": { "type": "string", "minLength": 5 },
+        "mother_rule": { "type": "string", "minLength": 5 },
+        "reference_prompts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "prompt", "seed"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "prompt": { "type": "string", "minLength": 5 },
+              "seed": { "type": "integer", "minimum": 0 },
+              "notes": { "type": "string" }
+            }
+          }
+        },
+        "approved_reference_ids": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "languages": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 2, "maxLength": 5 }
+    },
+    "translation_status": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "end_card": {
+      "type": "object",
+      "required": ["text", "subtext", "duration_s"],
+      "properties": {
+        "text": { "type": "string", "minLength": 1 },
+        "subtext": { "type": "string" },
+        "duration_s": { "type": "number", "minimum": 2.0, "maximum": 5.0 }
+      }
+    },
+    "music": {
+      "type": "object",
+      "required": ["caption", "tempo_bpm", "key", "time_signature", "instrumental", "duration_s", "selected_candidate"],
+      "properties": {
+        "caption": { "type": "string", "minLength": 5 },
+        "tempo_bpm": { "type": "integer", "minimum": 30, "maximum": 200 },
+        "key": { "type": "string", "minLength": 1 },
+        "time_signature": { "type": "string" },
+        "instrumental": { "type": "boolean" },
+        "duration_s": { "type": "number", "minimum": 30 },
+        "selected_candidate": { "type": "string" },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "seed"],
+            "properties": {
+              "id": { "type": "string" },
+              "seed": { "type": "integer", "minimum": 0 },
+              "notes": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "timings": {
+      "type": "object",
+      "description": "Computed per-language shot durations and totals after TTS.",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["total_s", "within_budget", "shots"],
+        "properties": {
+          "total_s": { "type": "number" },
+          "within_budget": { "type": "boolean" },
+          "tts_language_used": { "type": "string" },
+          "shots": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": ["narration_s", "shot_duration_s"],
+              "properties": {
+                "narration_s": { "type": "number", "minimum": 0 },
+                "shot_duration_s": { "type": "number", "minimum": 0.5 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "shots": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 15,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "reason",
+          "min_duration_s",
+          "shot_size",
+          "image_prompt",
+          "motion_prompt",
+          "seed",
+          "narration",
+          "music_cue",
+          "reference_ids"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^shot_[0-9]{2}$" },
+          "reason": { "type": "string", "minLength": 5 },
+          "min_duration_s": { "type": "number", "minimum": 1.0, "maximum": 20.0 },
+          "shot_size": {
+            "type": "string",
+            "enum": [
+              "extreme_wide",
+              "wide",
+              "medium",
+              "medium_close_up",
+              "close_up",
+              "extreme_close_up",
+              "insert",
+              "black_screen",
+              "end_card"
+            ]
+          },
+          "visual_mode": {
+            "type": "string",
+            "enum": ["keyframe_and_video", "black_screen", "end_card"],
+            "default": "keyframe_and_video"
+          },
+          "image_prompt": { "type": "string" },
+          "motion_prompt": { "type": "string" },
+          "ken_burns_direction": {
+            "type": "string",
+            "enum": ["zoom_in", "zoom_out", "pan_left", "pan_right", "tilt_up", "static"]
+          },
+          "seed": { "type": "integer", "minimum": 0 },
+          "narration": {
+            "type": "object",
+            "required": ["en"],
+            "additionalProperties": { "type": "string" }
+          },
+          "tts_style": { "type": "string" },
+          "music_cue": { "type": "string", "minLength": 1 },
+          "reference_ids": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

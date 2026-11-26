@@ -1,0 +1,271 @@
+{
+  "title": "One Breath",
+  "logline": "A phone rings in a classroom. In one broken breath, a son learns how short everything can be.",
+  "audience": "Family and friends in Ethiopia and abroad, watching primarily on mobile phones (9:16 vertical first, with 16:9 horizontal export).",
+  "intent": "Viewers feel how fragile and precious ordinary time is, and feel moved to call someone they love today.",
+  "motif": "The mother's breathing: broken and urgent in the classroom phone call, echoed in the hospital corridor, and transformed into calm, steady presence beside the father and by the window at the end.",
+  "length_budget": {
+    "min_total_s": 60.0,
+    "max_total_s": 90.0,
+    "target_total_s": 80.0,
+    "padding_after_narration_s": 0.7
+  },
+  "style_block": "Warm, grainy, muted natural palette, soft diffused daylight, gentle film grain, subtle hand-painted illustrated cinema feel, centered composition safe for both vertical and horizontal framing, no text or letters in the image",
+  "character_sheet": {
+    "protagonist_description": "Young Ethiopian university student in his early twenties, short dark curly hair, warm brown skin, wearing a muted olive-grey casual jacket over a simple cotton shirt, gentle expressive eyes",
+    "father_visual_rule": "Never show the father's face. Represent him only through silhouette in a doorway of light, shadow, or weathered older hands resting peacefully on a folded blanket.",
+    "mother_rule": "Mother never appears visually or as a cloned/real voice. Represented only through synthetic TTS narration or synthesized soft breath sound.",
+    "reference_prompts": [
+      {
+        "id": "ref_protagonist_front",
+        "seed": 4201,
+        "notes": "Primary character and style reference sheet - front/three-quarter portrait in warm morning light",
+        "prompt": "Character reference portrait of a young Ethiopian man in his early twenties, short dark curly hair, warm brown skin, wearing a muted olive-grey casual jacket over a plain cream cotton shirt, centered in frame, soft morning window light, calm thoughtful expression"
+      },
+      {
+        "id": "ref_protagonist_side",
+        "seed": 4202,
+        "notes": "Alternate seed / profile reference for consistency testing",
+        "prompt": "Character reference study of the same young Ethiopian man in his early twenties, short dark curly hair, muted olive-grey casual jacket, three-quarter view looking slightly down, centered framing, soft natural classroom light"
+      },
+      {
+        "id": "ref_environment_palette",
+        "seed": 4203,
+        "notes": "Environment and color palette mood reference: quiet Ethiopian lecture room and warm hospital light",
+        "prompt": "Mood reference scene of an ordinary wooden classroom desk by a tall window at morning, soft golden dust motes in muted warm light, warm terracotta and desaturated slate tones, centered composition"
+      }
+    ],
+    "approved_reference_ids": ["ref_protagonist_front"]
+  },
+  "languages": ["am", "ti", "om"],
+  "translation_status": {
+    "en": "source_draft",
+    "am": "needs native review",
+    "ti": "needs native review",
+    "om": "needs native review",
+    "so": "needs native review",
+    "aa": "needs native review",
+    "sid": "needs native review",
+    "wal": "needs native review"
+  },
+  "end_card": {
+    "text": "Made with AI",
+    "subtext": "One Breath — A Heritage Short",
+    "duration_s": 3.0
+  },
+  "music": {
+    "caption": "Slow, intimate, minimalist chamber underscore for solo felt piano and soft sustained cello and strings, gentle warm ambient texture, minor key, emotional and contemplative, sparse notes with generous space for spoken narration, no drums, no percussion, no vocals, no strong lead melody",
+    "tempo_bpm": 62,
+    "key": "D minor",
+    "time_signature": "4/4",
+    "instrumental": true,
+    "duration_s": 85.0,
+    "selected_candidate": "cand_01",
+    "candidates": [
+      {
+        "id": "cand_01",
+        "seed": 1001,
+        "notes": "Baseline sparse felt piano and soft low strings"
+      },
+      {
+        "id": "cand_02",
+        "seed": 1002,
+        "notes": "Slightly warmer cello sustain variation"
+      },
+      {
+        "id": "cand_03",
+        "seed": 1003,
+        "notes": "Higher register fragile piano motif variation"
+      }
+    ]
+  },
+  "shots": [
+    {
+      "id": "shot_01",
+      "reason": "Establish ordinary daily stillness before the interruption so the call feels sudden.",
+      "min_duration_s": 5.5,
+      "shot_size": "wide",
+      "visual_mode": "keyframe_and_video",
+      "image_prompt": "Wide shot centered on a young Ethiopian male university student in an olive-grey jacket sitting quietly at a wooden desk in a sunlit morning classroom, open notebook and pen in front of him, soft morning light from tall windows, peaceful ordinary atmosphere",
+      "motion_prompt": "Gentle slow push-in toward the student at his desk, dust motes drifting softly in warm morning window light, subtle breathing movement",
+      "ken_burns_direction": "zoom_in",
+      "seed": 5001,
+      "narration": {
+        "en": "It was an ordinary morning. I sat in class, writing notes, thinking of nothing."
+      },
+      "tts_style": "calm, warm, unhurried, reflective",
+      "music_cue": "Soft felt piano enters quietly with warm room tone",
+      "reference_ids": ["ref_protagonist_front"]
+    },
+    {
+      "id": "shot_02",
+      "reason": "Isolate the exact instant ordinary life breaks through an unexpected phone call.",
+      "min_duration_s": 5.0,
+      "shot_size": "insert",
+      "visual_mode": "keyframe_and_video",
+      "image_prompt": "Close-up insert shot centered on a smartphone lying face-up beside an open notebook on a worn wooden classroom desk, the screen glowing softly with a warm incoming call light and abstract caller silhouette icon, no readable text or letters on screen, shallow depth of field",
+      "motion_prompt": "Static locked-off camera, the phone screen pulses gently with soft glowing incoming call light on the wooden desk",
+      "ken_burns_direction": "zoom_in",
+      "seed": 5002,
+      "narration": {
+        "en": "My phone lit up. It was Mom. She never calls during class."
+      },
+      "tts_style": "quiet, slightly surprised, intimate",
+      "music_cue": "Single low piano note lingers, subtle tension",
+      "reference_ids": ["ref_environment_palette"]
+    },
+    {
+      "id": "shot_03",
+      "reason": "Show physical vulnerability in the protagonist's hands before words are spoken.",
+      "min_duration_s": 4.5,
+      "shot_size": "close_up",
+      "visual_mode": "keyframe_and_video",
+      "image_prompt": "Close-up centered on a young Ethiopian man's hand gently lifting a glowing smartphone from a wooden desk, warm soft shadows, olive-grey sleeve cuff visible, quiet tension, shallow depth of field",
+      "motion_prompt": "Hand slowly lifts the glowing phone upward with a very slight natural tremor, soft shallow focus shift",
+      "ken_burns_direction": "tilt_up",
+      "seed": 5003,
+      "narration": {
+        "en": "I answered. My hands were not steady."
+      },
+      "tts_style": "hushed, hesitant, slightly trembling",
+      "music_cue": "Music drops back to bare sustained tone",
+      "reference_ids": ["ref_protagonist_front"]
+    },
+    {
+      "id": "shot_04",
+      "reason": "Audio-led black screen forces the viewer to listen only to the mother's broken breath and news.",
+      "min_duration_s": 6.5,
+      "shot_size": "black_screen",
+      "visual_mode": "black_screen",
+      "image_prompt": "",
+      "motion_prompt": "",
+      "ken_burns_direction": "static",
+      "seed": 5004,
+      "narration": {
+        "en": "Her voice was shaking. Her breathing was broken. She said: your father is in danger."
+      },
+      "tts_style": "fragile, hushed, slightly trembling, urgent yet quiet",
+      "music_cue": "Score pauses under phone-call breathing motif and voice",
+      "reference_ids": []
+    },
+    {
+      "id": "shot_05",
+      "reason": "Register the emotional impact on the son's face in silence and rim light.",
+      "min_duration_s": 5.0,
+      "shot_size": "medium_close_up",
+      "visual_mode": "keyframe_and_video",
+      "image_prompt": "Medium close-up centered on the young Ethiopian man in his olive-grey jacket standing frozen in a dim classroom edge, soft golden rim light outlining his profile and curly hair, stunned quiet shock in his eyes, muted warm shadows",
+      "motion_prompt": "Very slow gentle push-in on the young man's still face, soft light subtly flickering on his cheek, shallow breathing",
+      "ken_burns_direction": "zoom_in",
+      "seed": 5005,
+      "narration": {
+        "en": "I don't remember standing up. I don't remember leaving the room."
+      },
+      "tts_style": "numb, quiet, unhurried, slightly trembling",
+      "music_cue": "Low soft cello swell enters gently",
+      "reference_ids": ["ref_protagonist_front"]
+    },
+    {
+      "id": "shot_06",
+      "reason": "Physical urgency contrasted with the feeling that movement cannot outrun time.",
+      "min_duration_s": 5.5,
+      "shot_size": "medium",
+      "visual_mode": "keyframe_and_video",
+      "image_prompt": "Medium shot centered on the young Ethiopian man in his olive-grey jacket seen from a three-quarter rear angle hurrying down a sunlit school corridor toward open stairs and a courtyard gate, slight natural motion blur, warm muted tones",
+      "motion_prompt": "Gentle handheld following motion down the corridor toward the bright doorway and stairs, warm light streaming ahead",
+      "ken_burns_direction": "pan_right",
+      "seed": 5006,
+      "narration": {
+        "en": "I ran. The hallway, the stairs, the gate. Nothing was fast enough."
+      },
+      "tts_style": "breathless but controlled, urgent, intimate",
+      "music_cue": "Soft pulsing piano pattern underpins movement",
+      "reference_ids": ["ref_protagonist_front"]
+    },
+    {
+      "id": "shot_07",
+      "reason": "Expand physical distance into the central realization about how short time is.",
+      "min_duration_s": 6.0,
+      "shot_size": "extreme_wide",
+      "visual_mode": "keyframe_and_video",
+      "image_prompt": "Extreme wide shot centered on a long quiet road stretching toward soft hills at dusk in Ethiopia, warm amber and dusty twilight sky, subtle silhouette of trees along the roadside, contemplative stillness",
+      "motion_prompt": "Slow steady forward push-in along the dusk road, soft twilight clouds drifting slowly across the horizon",
+      "ken_burns_direction": "zoom_in",
+      "seed": 5007,
+      "narration": {
+        "en": "On the road, time stretched. I understood how short everything is."
+      },
+      "tts_style": "calm, reflective, weighed with quiet realization",
+      "music_cue": "Strings soften into wide suspended chord",
+      "reference_ids": ["ref_environment_palette"]
+    },
+    {
+      "id": "shot_08",
+      "reason": "Arrive at the hospital threshold while preserving privacy and dignity through silhouette.",
+      "min_duration_s": 7.5,
+      "shot_size": "wide",
+      "visual_mode": "keyframe_and_video",
+      "image_prompt": "Wide shot centered on a quiet hospital corridor leading to a softly glowing open doorway of warm light, the dark silhouette of a young man standing still in the threshold looking inward, no faces visible, peaceful muted atmosphere",
+      "motion_prompt": "Slow gentle dolly forward through the quiet hospital corridor toward the doorway of warm light, the silhouette stays still",
+      "ken_burns_direction": "zoom_in",
+      "seed": 5008,
+      "narration": {
+        "en": "When I reached the hospital, he was unconscious. The doctors did so much for him. But he did not wake."
+      },
+      "tts_style": "calm, warm, tender, slightly trembling",
+      "music_cue": "Soft minor chord holds steadily, breathing stillness",
+      "reference_ids": ["ref_environment_palette"]
+    },
+    {
+      "id": "shot_09",
+      "reason": "Show three years of patient devotion and ongoing life without exposing the father's face.",
+      "min_duration_s": 7.5,
+      "shot_size": "close_up",
+      "visual_mode": "keyframe_and_video",
+      "image_prompt": "Close-up centered on an older Ethiopian man's weathered hands resting peacefully on a soft woven blanket beside a quiet hospital room window, only hands visible, never the face, gentle shifting daylight and soft warm shadows",
+      "motion_prompt": "Locked-off camera on the resting hands on the blanket while warm window light slowly shifts from morning gold to soft afternoon amber",
+      "ken_burns_direction": "pan_left",
+      "seed": 5009,
+      "narration": {
+        "en": "Almost three years have passed. He is still asleep. I sit beside him and listen to his breathing."
+      },
+      "tts_style": "calm, warm, unhurried, tender hope",
+      "music_cue": "Warm felt piano motif returns gently, softer and unhurried",
+      "reference_ids": ["ref_environment_palette"]
+    },
+    {
+      "id": "shot_10",
+      "reason": "Close the motif with a calm breath and leave the audience wanting to call someone they love.",
+      "min_duration_s": 8.0,
+      "shot_size": "close_up",
+      "visual_mode": "keyframe_and_video",
+      "image_prompt": "Close-up centered on a quiet sunlit window with soft sheer curtains gently moving in a calm breeze, warm golden morning light filling a peaceful room, serene hopeful mood, no text",
+      "motion_prompt": "Soft sheer curtain sways slowly like a calm steady breath in warm morning window light, gentle slow pull-back",
+      "ken_burns_direction": "zoom_out",
+      "seed": 5010,
+      "narration": {
+        "en": "Now I listen differently. A breath is not small. It is everything. If you can, call someone you love today."
+      },
+      "tts_style": "calm, warm, unhurried, quiet hope",
+      "music_cue": "Piano and strings resolve gently on a warm open fifth and fade",
+      "reference_ids": ["ref_protagonist_front"]
+    },
+    {
+      "id": "shot_11",
+      "reason": "Required transparent AI disclosure end card rendered cleanly in code.",
+      "min_duration_s": 3.0,
+      "shot_size": "end_card",
+      "visual_mode": "end_card",
+      "image_prompt": "",
+      "motion_prompt": "",
+      "ken_burns_direction": "static",
+      "seed": 5011,
+      "narration": {
+        "en": ""
+      },
+      "tts_style": "",
+      "music_cue": "Final gentle piano decay fades to silence",
+      "reference_ids": []
+    }
+  ]
+}

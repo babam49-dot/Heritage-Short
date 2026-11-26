@@ -1,0 +1,27 @@
+{
+  "model": "ACE-Step/ACE-Step-1.5",
+  "caption": "Slow, intimate, minimalist chamber underscore for solo felt piano and soft sustained cello and strings, gentle warm ambient texture, minor key, emotional and contemplative, sparse notes with generous space for spoken narration, no drums, no percussion, no vocals, no strong lead melody",
+  "tempo_bpm": 62,
+  "key": "D minor",
+  "time_signature": "4/4",
+  "instrumental": true,
+  "duration_s": 85.0,
+  "selected_candidate": "cand_01",
+  "candidates": [
+    {
+      "id": "cand_01",
+      "seed": 1001,
+      "notes": "Baseline sparse felt piano and soft low strings"
+    },
+    {
+      "id": "cand_02",
+      "seed": 1002,
+      "notes": "Slightly warmer cello sustain variation"
+    },
+    {
+      "id": "cand_03",
+      "seed": 1003,
+      "notes": "Higher register fragile piano motif variation"
+    }
+  ]
+}
